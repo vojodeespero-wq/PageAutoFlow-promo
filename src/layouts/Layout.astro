@@ -1,0 +1,113 @@
+---
+import { getLangFromUrl, useTranslations, getLocalizedPath } from '../utils/i18n';
+import '../styles/global.css';
+import MermaidRenderer from '../components/MermaidRenderer.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  lang?: 'en' | 'ja';
+}
+
+const { title, description, lang: propLang } = Astro.props;
+const url = Astro.url;
+const currentLang = propLang || getLangFromUrl(url);
+const t = useTranslations(currentLang);
+
+const defaultDescription = currentLang === 'ja'
+  ? 'PageAutoFlow は、PC画面上の電子書籍やスキャンPDFを、手作業なしで検索・引用・再読できるデジタル文書へ変換するWindows向けローカルOCRアプリです。'
+  : 'PageAutoFlow is a Windows utility that turns e-books on PC screens and scanned PDFs into searchable, readable Markdown, Searchable PDF, and EPUB 3.0 locally.';
+
+const finalDescription = description || defaultDescription;
+
+const alternateLang = currentLang === 'en' ? 'ja' : 'en';
+const cleanPath = url.pathname.replace(/^\/ja(\/|$)/, '/');
+const alternateUrlPath = getLocalizedPath(cleanPath, alternateLang);
+
+const homePath = getLocalizedPath('/', currentLang);
+const featuresPath = `${homePath}#features`;
+const demosPath = `${homePath}#demos`;
+const constraintsPath = `${homePath}#constraints`;
+const docsPath = getLocalizedPath('/docs', currentLang);
+const blogPath = getLocalizedPath('/blog', currentLang);
+const privacyPath = getLocalizedPath('/privacy', currentLang);
+const permissionsPath = getLocalizedPath('/permissions', currentLang);
+const githubUrl = 'https://github.com/vojodeespero-wq/PageAutoFlow';
+---
+
+<!DOCTYPE html>
+<html lang={currentLang}>
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title} | PageAutoFlow</title>
+    <meta name="description" content={finalDescription} />
+    <meta property="og:title" content={`${title} | PageAutoFlow`} />
+    <meta property="og:description" content={finalDescription} />
+    <meta property="og:type" content="website" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@700;800&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href={homePath} class="brand-logo">
+          <img src="/favicon.svg" alt="PageAutoFlow" width="28" height="28" />
+          <span>PageAutoFlow</span>
+          <span class="brand-badge">Local OCR</span>
+        </a>
+
+        <nav class="nav-links" aria-label="Primary Navigation">
+          <a href={featuresPath}>{t('nav.features')}</a>
+          <a href={demosPath}>{t('nav.demos')}</a>
+          <a href={constraintsPath}>{t('nav.constraints')}</a>
+          <a href={docsPath}>{t('nav.docs')}</a>
+          <a href={blogPath}>{t('nav.blog')}</a>
+        </nav>
+
+        <div class="header-actions">
+          <a href={alternateUrlPath} class="lang-switch">
+            {currentLang === 'en' ? '日本語' : 'English'}
+          </a>
+          <a href={githubUrl} target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+            {t('nav.download')}
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <a href={homePath} class="brand-logo">
+              <img src="/favicon.svg" alt="PageAutoFlow" width="24" height="24" />
+              <span>PageAutoFlow</span>
+            </a>
+            <p class="footer-desc">{t('footer.desc')}</p>
+          </div>
+          <div class="footer-links">
+            <a href={docsPath}>{t('nav.docs')}</a>
+            <a href={blogPath}>{t('nav.blog')}</a>
+            <a href={privacyPath}>{t('footer.privacy')}</a>
+            <a href={permissionsPath}>{t('footer.permissions')}</a>
+            <a href={githubUrl} target="_blank" rel="noopener noreferrer">GitHub</a>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>© {new Date().getFullYear()} PageAutoFlow. {t('footer.rights')}</span>
+          <span>Windows 10 / 11 (64-bit) · Python 3.12+ · Local OCR</span>
+        </div>
+      </div>
+    </footer>
+
+    <MermaidRenderer />
+  </body>
+</html>

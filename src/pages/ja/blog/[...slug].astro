@@ -1,0 +1,31 @@
+---
+import { getCollection, render } from 'astro:content';
+import Layout from '../../../layouts/Layout.astro';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog');
+  return posts
+    .filter((entry) => entry.id.startsWith('ja/'))
+    .map((entry) => ({
+      params: { slug: entry.id.replace(/^ja\//, '').replace(/\.(md|mdx)$/, '') },
+      props: { entry },
+    }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+---
+
+<Layout title={entry.data.title} description={entry.data.description} lang="ja">
+  <section class="section">
+    <div class="container">
+      <article class="card" style="max-width: 860px; margin: 0 auto;">
+        <h1 style="color:#fff; margin-bottom:10px;">{entry.data.title}</h1>
+        <p style="color:var(--text-muted); margin-bottom:24px;">{entry.data.pubDate.toISOString().slice(0, 10)}</p>
+        <div class="markdown-body">
+          <Content />
+        </div>
+      </article>
+    </div>
+  </section>
+</Layout>

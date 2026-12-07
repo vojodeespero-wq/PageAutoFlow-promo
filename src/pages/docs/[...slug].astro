@@ -1,0 +1,169 @@
+---
+import { getCollection, render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import { docCategories } from '../../utils/doc-nav';
+import { getLocalizedPath } from '../../utils/i18n';
+
+export async function getStaticPaths() {
+  const docs = await getCollection('docs');
+  return docs
+    .filter((entry) => entry.id.startsWith('en/'))
+    .map((entry) => {
+      const slug = entry.id.replace(/^en\//, '').replace(/\.(md|mdx)$/, '');
+      return { params: { slug }, props: { entry, activeSlug: slug } };
+    });
+}
+
+const { entry, activeSlug } = Astro.props;
+const { Content } = await render(entry);
+const lang = 'en';
+---
+
+<Layout title={entry.data.title} description={entry.data.description} lang={lang}>
+  <div class="container docs-layout">
+    <aside class="docs-sidebar card">
+      <h4>PageAutoFlow Docs</h4>
+      {docCategories.map((cat) => (
+        <div class="sidebar-group">
+          <h5>{cat.title.en}</h5>
+          <ul>
+            {cat.items.map((item) => (
+              <li>
+                <a
+                  href={getLocalizedPath(`/docs/${item.slug}`, lang)}
+                  class={activeSlug === item.slug ? 'active' : ''}
+                >
+                  {item.title.en}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </aside>
+
+    <article class="docs-article card">
+      <h1>{entry.data.title}</h1>
+      {entry.data.description && <p class="doc-desc">{entry.data.description}</p>}
+      <div class="markdown-body">
+        <Content />
+      </div>
+    </article>
+  </div>
+</Layout>
+
+<style is:global>
+  .docs-layout {
+    display: grid;
+    grid-template-columns: 270px 1fr;
+    gap: 28px;
+    padding: 40px 24px 80px;
+    align-items: start;
+  }
+  .docs-sidebar {
+    position: sticky;
+    top: calc(var(--header-height) + 20px);
+    padding: 20px;
+  }
+  .docs-sidebar h4 {
+    color: #fff;
+    margin-bottom: 16px;
+    font-family: var(--font-heading);
+  }
+  .sidebar-group {
+    margin-bottom: 18px;
+  }
+  .sidebar-group h5 {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+  .sidebar-group ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .sidebar-group a {
+    display: block;
+    padding: 7px 10px;
+    border-radius: 8px;
+    text-decoration: none;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+  }
+  .sidebar-group a:hover,
+  .sidebar-group a.active {
+    color: #fff;
+    background: rgba(6, 182, 212, 0.16);
+  }
+  .docs-article {
+    min-width: 0;
+    padding: 36px;
+  }
+  .docs-article h1 {
+    font-family: var(--font-heading);
+    font-size: 2rem;
+    color: #fff;
+    margin-bottom: 10px;
+  }
+  .doc-desc {
+    color: var(--text-secondary);
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--bg-card-border);
+  }
+  .markdown-body {
+    color: #d1d5db;
+    line-height: 1.8;
+  }
+  .markdown-body h2, .markdown-body h3 {
+    color: #fff;
+    margin: 28px 0 12px;
+    font-family: var(--font-heading);
+  }
+  .markdown-body p, .markdown-body ul, .markdown-body ol {
+    margin-bottom: 16px;
+  }
+  .markdown-body ul, .markdown-body ol {
+    padding-left: 22px;
+  }
+  .markdown-body img {
+    max-width: 100%;
+    border-radius: 12px;
+    border: 1px solid var(--bg-card-border);
+    margin: 16px 0;
+  }
+  .markdown-body code {
+    background: rgba(255, 255, 255, 0.08);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.9em;
+  }
+  .markdown-body pre {
+    background: #060810;
+    padding: 16px;
+    border-radius: 10px;
+    overflow-x: auto;
+    margin: 16px 0;
+  }
+  .markdown-body table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 18px 0;
+  }
+  .markdown-body th, .markdown-body td {
+    border: 1px solid var(--bg-card-border);
+    padding: 10px 12px;
+    text-align: left;
+  }
+  @media (max-width: 900px) {
+    .docs-layout {
+      grid-template-columns: 1fr;
+    }
+    .docs-sidebar {
+      position: static;
+    }
+  }
+</style>

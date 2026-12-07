@@ -1,0 +1,20 @@
+/* This file is auto-generated from DESIGN.md. Do not edit directly. */
+:root {
+  --bg-dark: #03050d;
+  --bg-card: rgba(10, 15, 30, 0.55);
+  --bg-card-border: rgba(255, 255, 255, 0.08);
+  --bg-card-hover: rgba(15, 23, 42, 0.75);
+  --text-primary: #f3f4f6;
+  --text-secondary: #9ca3af;
+  --text-muted: #6b7280;
+  --color-primary: #06b6d4;
+  --color-secondary: #8b5cf6;
+  --color-accent: #10b981;
+  --color-success: #10b981;
+  --gradient-hero: linear-gradient(135deg, #06b6d4 0%, #3b82f6 50%, #10b981 100%);
+  --gradient-text: linear-gradient(135deg, #22d3ee, #34d399);
+  --font-heading: 'Outfit', 'Inter', 'BIZ UDPGothic', system-ui, sans-serif;
+  --font-body: 'Inter', 'BIZ UDPGothic', system-ui, sans-serif;
+  --header-height: 80px;
+  --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}

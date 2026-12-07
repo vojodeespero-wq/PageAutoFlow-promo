@@ -1,0 +1,41 @@
+---
+import Layout from '../layouts/Layout.astro';
+const isJa = Astro.url.pathname.startsWith('/ja');
+const lang = isJa ? 'ja' : 'en';
+---
+<Layout title={isJa ? 'ローカル処理と記録項目' : 'Privacy & Local Processing'} lang={lang}>
+  <section class="section">
+    <div class="container">
+      <article class="card" style="max-width:860px;margin:0 auto;">
+        <h1 style="color:#fff;margin-bottom:16px;">{isJa ? 'ローカル処理と記録項目について' : 'Privacy & Local Processing'}</h1>
+        <div class="markdown-body">
+          {isJa ? (
+            <>
+              <p>PageAutoFlow の OCR（画像から文字を読み取る処理）および文書変換はローカル環境で動作し、読み取った本文データを外部サーバーへ送信しません。</p>
+              <h3>出力ファイルへの記録項目</h3>
+              <ul>
+                <li>出力ファイルおよびコピー文には、端末ID・PC名（平文）・生成日時・簡易電子署名・ゼロ幅文字を含む透かしを記録します。</li>
+                <li>PC名（平文）は QR コード・PDF メタデータ・透明文字・EPUB・ゼロ幅文字へ記録されます。</li>
+                <li>配布物共通ソルトによる署名は簡易な改変検知であり、悪意ある偽造を防ぐものではありません。</li>
+              </ul>
+              <h3>ブラウザプロファイルの取り扱い</h3>
+              <p>認証情報を保持する <code>browser_profile/</code> および <code>browser_profile_firefox/</code> はローカルに保存されます。第三者へ共有しないでください。</p>
+            </>
+          ) : (
+            <>
+              <p>PageAutoFlow performs OCR and document conversion locally on your Windows PC and does not upload captured document text to external servers.</p>
+              <h3>Embedded Origin Metadata</h3>
+              <ul>
+                <li>Generated outputs and copied text record device ID, plaintext PC name, creation timestamp, simple electronic signature, and zero-width steganography.</li>
+                <li>Plaintext PC name is stored in QR codes, PDF metadata, invisible text layers, EPUB metadata, and zero-width characters.</li>
+                <li>Signatures generated with a shared salt provide basic tamper detection and do not prevent malicious forgery.</li>
+              </ul>
+              <h3>Browser Profiles</h3>
+              <p><code>browser_profile/</code> and <code>browser_profile_firefox/</code> store local authentication sessions. Never share these folders with third parties.</p>
+            </>
+          )}
+        </div>
+      </article>
+    </div>
+  </section>
+</Layout>

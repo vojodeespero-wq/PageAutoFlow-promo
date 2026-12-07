@@ -1,0 +1,24 @@
+{
+  "name": "pageautoflow-promo",
+  "type": "module",
+  "version": "0.1.0",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "predev": "node scripts/sync-design-tokens.mjs && node scripts/sync-docs.mjs",
+    "prebuild": "node scripts/sync-design-tokens.mjs && node scripts/sync-docs.mjs",
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "deploy": "powershell -ExecutionPolicy Bypass -File ./deploy.ps1",
+    "deploy:direct": "powershell -ExecutionPolicy Bypass -File ./deploy.ps1 -Direct"
+  },
+  "dependencies": {
+    "astro": "^7.3.8",
+    "dotenv": "^16.4.5",
+    "gray-matter": "^4.0.3",
+    "mermaid": "^12.1.0"
+  }
+}

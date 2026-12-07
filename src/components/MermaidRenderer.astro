@@ -1,0 +1,267 @@
+---
+// MermaidRenderer.astro
+// Markdown内の ```mermaid ブロックをクライアントサイドで美しいSVGダイアグラムに変換・描画する
+---
+
+<script>
+  import mermaid from 'mermaid';
+
+  // ダークテーマに最適化したMermaid初期化
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: 'base',
+    themeVariables: {
+      darkMode: true,
+      fontFamily: 'Segoe UI, -apple-system, BlinkMacSystemFont, "BIZ UDPGothic", Meiryo, sans-serif',
+      fontSize: '14px',
+      background: 'transparent',
+      mainBkg: '#1e293b',
+      textColor: '#f8fafc',
+      primaryColor: '#1e293b',
+      primaryTextColor: '#f8fafc',
+      primaryBorderColor: '#38bdf8',
+      lineColor: '#94a3b8',
+      secondaryColor: '#0f172a',
+      secondaryTextColor: '#e2e8f0',
+      secondaryBorderColor: '#64748b',
+      tertiaryColor: '#0f172a',
+      tertiaryTextColor: '#cbd5e1',
+      tertiaryBorderColor: '#475569',
+      clusterBkg: 'rgba(30, 41, 59, 0.7)',
+      clusterBorder: '#475569',
+      titleColor: '#38bdf8',
+      nodeBorder: '#38bdf8',
+      edgeLabelBackground: '#0f172a',
+      actorBkg: '#1e293b',
+      actorBorder: '#38bdf8',
+      actorTextColor: '#f8fafc',
+      signalColor: '#94a3b8',
+      signalTextColor: '#f8fafc',
+      labelBoxBkgColor: '#1e293b',
+      labelBoxBorderColor: '#475569',
+      labelTextColor: '#f8fafc',
+      // stateDiagram & Note 関連（白飛び防止）
+      stateBkg: '#1e293b',
+      stateLabelColor: '#f8fafc',
+      labelColor: '#f8fafc',
+      noteBkgColor: '#1e1b4b',
+      noteTextColor: '#f8fafc',
+      noteBorderColor: '#818cf8',
+      compositeBackground: 'rgba(15, 23, 42, 0.65)',
+      compositeTitleBackground: '#1e293b',
+      compositeBorder: '#475569',
+      altBackground: '#0f172a',
+      // flowchart 関連
+      decisionBkg: '#1e293b',
+      decisionBorder: '#818cf8'
+    }
+  });
+
+  let renderCounter = 0;
+
+  async function renderAllMermaid() {
+    // Shiki によるコードブロック（pre[data-language="mermaid"]）または一般的な .mermaid を対象とする
+    const candidates = document.querySelectorAll<HTMLElement>(
+      'pre[data-language="mermaid"], pre.astro-code[data-language="mermaid"], .language-mermaid, pre.mermaid, div.mermaid'
+    );
+
+    if (candidates.length === 0) return;
+
+    for (const el of Array.from(candidates)) {
+      // 親の pre が対象の場合は code を優先、二重処理を防止
+      const pre = (el.tagName === 'CODE' ? el.parentElement : el) as HTMLElement;
+      if (!pre || pre.dataset.mermaidProcessed === 'true') continue;
+
+      // テキスト内容を取得
+      const rawCode = el.textContent || '';
+      if (!rawCode.trim()) continue;
+
+      pre.dataset.mermaidProcessed = 'true';
+      const cleanCode = rawCode.trim();
+
+      // 古いキャッシュやライトテーマの白飛び背景色・暗色文字を安全なダークテーマ配色に動的補正
+      const safeCode = cleanCode
+        .replace(/fill:#(f8fafc|ffffff|fff\b)/gi, 'fill:#1e293b')
+        .replace(/fill:#f5f3ff/gi, 'fill:#1e1b4b')
+        .replace(/fill:#e0f2fe/gi, 'fill:#0c4a6e')
+        .replace(/fill:#fef3c7/gi, 'fill:#451a03')
+        .replace(/fill:#eff6ff/gi, 'fill:#172554')
+        .replace(/fill:#ecfdf5/gi, 'fill:#064e3b')
+        .replace(/color:#(0f172a|1e293b|334155|1e3a8a|065f46|064e3b|1e1b4b|0c4a6e|451a03|000000|000\b|111827|111\b|222222|222\b|333333|333\b)/gi, 'color:#f8fafc');
+
+      const uniqueId = `mermaid-svg-${Date.now()}-${++renderCounter}`;
+      
+      const wrapper = document.createElement('div');
+      wrapper.className = 'mermaid-render-container';
+
+      try {
+        const { svg } = await mermaid.render(uniqueId, safeCode);
+        wrapper.innerHTML = svg;
+
+        // SVG 内部の <style> タグに残存する暗色テキスト指定を補正
+        wrapper.querySelectorAll('style').forEach((styleEl) => {
+          if (styleEl.textContent) {
+            styleEl.textContent = styleEl.textContent
+              .replace(/color:\s*#(0f172a|1e293b|334155|1e3a8a|065f46|000000|000\b|111\b|222\b|333\b)/gi, 'color:#f8fafc')
+              .replace(/fill:\s*#(0f172a|1e293b|334155|1e3a8a|065f46|000000|000\b|111\b|222\b|333\b)(\s*!important)?;\s*color:\s*#f8fafc/gi, 'fill:#f8fafc$2;color:#f8fafc');
+          }
+        });
+
+        // SVG 内の白飛び色を DOM レベルでも徹底補正（二重防御）
+        wrapper.querySelectorAll('rect, polygon, path').forEach((node) => {
+          const fill = node.getAttribute('fill') || '';
+          if (fill.match(/#(f8fafc|ffffff|fff\b|f4f4f4|efefef)/i)) node.setAttribute('fill', '#1e293b');
+          if (fill.match(/#f5f3ff/i)) node.setAttribute('fill', '#1e1b4b');
+          if (fill.match(/#e0f2fe/i)) node.setAttribute('fill', '#0c4a6e');
+          if (fill.match(/#fef3c7/i)) node.setAttribute('fill', '#451a03');
+          if (fill.match(/#eff6ff/i)) node.setAttribute('fill', '#172554');
+          if (fill.match(/#ecfdf5/i)) node.setAttribute('fill', '#064e3b');
+        });
+        wrapper.querySelectorAll('text, tspan').forEach((textNode) => {
+          textNode.setAttribute('fill', '#f8fafc');
+          (textNode as HTMLElement).style.fill = '#f8fafc';
+        });
+        // foreignObject 内の HTML ラベル要素の文字色も明色に統一
+        wrapper.querySelectorAll<HTMLElement>('foreignObject *, .nodeLabel, .edgeLabel, .cluster-label, .label').forEach((htmlNode) => {
+          if (htmlNode.tagName !== 'CODE') {
+            htmlNode.style.color = '#f8fafc';
+          }
+        });
+        
+        // 元の <pre> 要素と差し替え
+        pre.replaceWith(wrapper);
+      } catch (err) {
+        console.warn('Mermaid rendering failed for block, keeping fallback:', err);
+        pre.classList.add('mermaid-render-error');
+      }
+    }
+  }
+
+  // 初回ロード時および View Transitions (astro:page-load) に実行
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', renderAllMermaid);
+  } else {
+    renderAllMermaid();
+  }
+
+  document.addEventListener('astro:page-load', renderAllMermaid);
+  document.addEventListener('astro:after-swap', renderAllMermaid);
+</script>
+
+<style is:global>
+  .mermaid-render-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 2rem 0;
+    padding: 1.5rem;
+    background: rgba(15, 23, 42, 0.75);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    overflow-x: auto;
+    max-width: 100%;
+    backdrop-filter: blur(8px);
+  }
+
+  .mermaid-render-container svg {
+    max-width: 100%;
+    height: auto !important;
+  }
+
+  /* テキスト可読性の保証（SVG text & HTML foreignObject の両方をカバー） */
+  .mermaid-render-container svg text,
+  .mermaid-render-container svg tspan {
+    font-family: inherit !important;
+    fill: #f8fafc !important;
+  }
+
+  .mermaid-render-container svg .nodeLabel,
+  .mermaid-render-container svg .edgeLabel,
+  .mermaid-render-container svg .cluster-label,
+  .mermaid-render-container svg .label,
+  .mermaid-render-container svg .state-title,
+  .mermaid-render-container svg foreignObject div,
+  .mermaid-render-container svg foreignObject span,
+  .mermaid-render-container svg foreignObject p,
+  .mermaid-render-container svg foreignObject b,
+  .mermaid-render-container svg foreignObject strong,
+  .mermaid-render-container svg foreignObject i {
+    color: #f8fafc !important;
+    fill: #f8fafc !important;
+  }
+
+  /* Markdown本文の p マージン干渉をリセット */
+  .mermaid-render-container svg foreignObject p {
+    margin: 0 !important;
+    line-height: 1.45 !important;
+  }
+
+  /* ダイアグラム内のインライン code タグの視認性向上 */
+  .mermaid-render-container svg foreignObject code {
+    color: #38bdf8 !important;
+    background: rgba(56, 189, 248, 0.15) !important;
+    border: 1px solid rgba(56, 189, 248, 0.35) !important;
+    padding: 1px 6px !important;
+    border-radius: 4px !important;
+    font-weight: 700 !important;
+  }
+
+  /* エッジラベルの背景視認性向上 */
+  .mermaid-render-container svg .edgeLabel {
+    color: #f8fafc !important;
+    background-color: transparent !important;
+  }
+
+  .mermaid-render-container svg .edgeLabel rect,
+  .mermaid-render-container svg rect.background {
+    fill: #0f172a !important;
+    stroke: #334155 !important;
+    opacity: 0.95;
+    rx: 4px;
+    ry: 4px;
+  }
+
+  /* stateDiagram のノートおよび複合状態ボックスの白飛び・文字埋没防止 */
+  .mermaid-render-container svg .note {
+    fill: #1e1b4b !important;
+    stroke: #818cf8 !important;
+  }
+
+  .mermaid-render-container svg .note text,
+  .mermaid-render-container svg .note-text {
+    fill: #f8fafc !important;
+  }
+
+  .mermaid-render-container svg .statediagram-cluster rect.outer {
+    fill: #1e293b !important;
+    stroke: #475569 !important;
+  }
+
+  .mermaid-render-container svg .statediagram-cluster rect.inner {
+    fill: #0f172a !important;
+    stroke: #334155 !important;
+  }
+
+  /* 白飛び色・薄色の強制ダーク化（CSSレベルの三重防御） */
+  .mermaid-render-container svg rect[fill="#f8fafc"],
+  .mermaid-render-container svg rect[fill="#ffffff"],
+  .mermaid-render-container svg rect[fill="#fff"],
+  .mermaid-render-container svg rect[fill="#f5f3ff"],
+  .mermaid-render-container svg rect[fill="#e0f2fe"],
+  .mermaid-render-container svg rect[fill="#fef3c7"],
+  .mermaid-render-container svg rect[fill="#eff6ff"],
+  .mermaid-render-container svg rect[fill="#ecfdf5"] {
+    fill: #1e293b !important;
+  }
+
+  .mermaid-render-container svg .cluster rect {
+    fill: rgba(15, 23, 42, 0.85) !important;
+    stroke: #475569 !important;
+  }
+
+  /* フォールバック・エラー時表示 */
+  .mermaid-render-error {
+    border-left: 3px solid #ef4444 !important;
+  }
+</style>

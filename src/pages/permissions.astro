@@ -1,0 +1,39 @@
+---
+import Layout from '../layouts/Layout.astro';
+const isJa = Astro.url.pathname.startsWith('/ja');
+const lang = isJa ? 'ja' : 'en';
+---
+<Layout title={isJa ? '利用範囲と権限について' : 'Permissions & Legal Notice'} lang={lang}>
+  <section class="section">
+    <div class="container">
+      <article class="card" style="max-width:860px;margin:0 auto;">
+        <h1 style="color:#fff;margin-bottom:16px;">{isJa ? '利用範囲と動作権限について' : 'Permissions & Legal Notice'}</h1>
+        <div class="markdown-body">
+          {isJa ? (
+            <>
+              <h3>私的使用の範囲と規約順守</h3>
+              <p>本アプリは著作権法第30条に基づく私的使用の範囲内に限り、対象サービスの利用規約を順守してご利用ください。</p>
+              <h3>画面保護・動作制限について</h3>
+              <ul>
+                <li><code>SetWindowDisplayAffinity</code> 等の画面保護やハードウェアアクセラレーションの影響により、黒画面となり取得できない場合があります。</li>
+                <li>2段階認証や CAPTCHA は自動突破せず、手動操作が必要です。</li>
+                <li>PDF の編集ロックは対応ビューワでの抑止であり、専用ツールによる解除を防ぐものではありません。</li>
+              </ul>
+            </>
+          ) : (
+            <>
+              <h3>Personal-Use Scope</h3>
+              <p>PageAutoFlow is intended strictly for personal use within the scope permitted by applicable copyright laws (such as Article 30 of the Japanese Copyright Act) and target service terms of service.</p>
+              <h3>Capture & Security Boundaries</h3>
+              <ul>
+                <li>Content protected by <code>SetWindowDisplayAffinity</code> or hardware acceleration may produce black frames and cannot be captured.</li>
+                <li>Two-factor authentication and CAPTCHAs require manual user interaction.</li>
+                <li>PDF edit restrictions deter casual modification in compatible viewers and do not prevent removal by specialized tools.</li>
+              </ul>
+            </>
+          )}
+        </div>
+      </article>
+    </div>
+  </section>
+</Layout>

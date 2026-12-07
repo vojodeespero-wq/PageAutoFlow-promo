@@ -1,0 +1,53 @@
+---
+import { getCollection, render } from 'astro:content';
+import Layout from '../../../layouts/Layout.astro';
+import { docCategories } from '../../../utils/doc-nav';
+import { getLocalizedPath } from '../../../utils/i18n';
+
+export async function getStaticPaths() {
+  const docs = await getCollection('docs');
+  return docs
+    .filter((entry) => entry.id.startsWith('ja/'))
+    .map((entry) => {
+      const slug = entry.id.replace(/^ja\//, '').replace(/\.(md|mdx)$/, '');
+      return { params: { slug }, props: { entry, activeSlug: slug } };
+    });
+}
+
+const { entry, activeSlug } = Astro.props;
+const { Content } = await render(entry);
+const lang = 'ja';
+---
+
+<Layout title={entry.data.title} description={entry.data.description} lang={lang}>
+  <div class="container docs-layout">
+    <aside class="docs-sidebar card">
+      <h4>PageAutoFlow マニュアル</h4>
+      {docCategories.map((cat) => (
+        <div class="sidebar-group">
+          <h5>{cat.title.ja}</h5>
+          <ul>
+            {cat.items.map((item) => (
+              <li>
+                <a
+                  href={getLocalizedPath(`/docs/${item.slug}`, lang)}
+                  class={activeSlug === item.slug ? 'active' : ''}
+                >
+                  {item.title.ja}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </aside>
+
+    <article class="docs-article card">
+      <h1>{entry.data.title}</h1>
+      {entry.data.description && <p class="doc-desc">{entry.data.description}</p>}
+      <div class="markdown-body">
+        <Content />
+      </div>
+    </article>
+  </div>
+</Layout>

@@ -1,0 +1,444 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { getLocalizedPath } from '../utils/i18n';
+
+interface Props {
+  lang: 'en' | 'ja';
+}
+
+const { lang } = Astro.props;
+const isJa = lang === 'ja';
+const docsPath = getLocalizedPath('/docs', lang);
+const manualPath = getLocalizedPath('/docs/user-manual', lang);
+const githubUrl = 'https://github.com/vojodeespero-wq/PageAutoFlow';
+
+const copy = isJa ? {
+  pageTitle: 'PageAutoFlow - 電子書籍やスキャンPDFを検索・再読できるデジタル文書へ',
+  badge: 'Windows 向けローカル OCR・電子文書変換アプリ',
+  heroTitle: 'ページめくりから構造化文書まで。\n手作業なしで、検索・再読できる形へ。',
+  heroSub: 'PC画面上の電子書籍やスキャンPDFを自動で取り込み、ローカル環境でOCR処理を行います。本文データを外部サーバーへ送信せず、Markdown・サーチャブルPDF・EPUB 3.0 へ出力します。',
+  ctaTry: '1. 体験：run.bat で試す',
+  ctaDocs: '2. 詳細確認：操作説明書',
+  ctaGitHub: '3. 導入：GitHub',
+  trust1: 'ローカルOCR（本文の外部送信なし）',
+  trust2: '5ステップ案内・お試し読取対応',
+  trust3: 'Markdown / PDF / EPUB 3.0 出力',
+  pillarsTitle: 'このツールで解決できる3つのこと',
+  pillarsSub: '困りごとを解決する「自動取り込み」「読みやすい形式への出力」「利用ルールの順守支援」の3系統を備えています。',
+  demosTitle: '機能別デモ動画',
+  demosSub: '実際の動作画面で、解像度調査から各種出力・タブレット閲覧までの流れを確認できます。',
+  constraintsTitle: '対応環境と制約事項',
+  constraintsSub: '導入・運用前に必ずご確認いただきたい動作条件と仕様上の制限です。',
+  ctaSectionTitle: '体験 → 詳細確認 → 導入の流れ',
+  ctaSectionSub: 'まずはテスト撮影やお試し読取で動作を確かめてから、日常運用へお進みください。',
+} : {
+  pageTitle: 'PageAutoFlow - Turn E-Books and Scanned PDFs into Searchable Digital Documents',
+  badge: 'Windows Local OCR & Document Conversion Utility',
+  heroTitle: 'From Page Turning to Structured Documents.\nSearch and Re-Read Without Manual Work.',
+  heroSub: 'Automatically capture e-books on PC screens or load scanned PDFs, run OCR locally without uploading text to external servers, and export to Markdown, Searchable PDF, or EPUB 3.0.',
+  ctaTry: '1. Try: Start with run.bat',
+  ctaDocs: '2. Review: User Manual',
+  ctaGitHub: '3. Adopt: GitHub Repo',
+  trust1: 'Local OCR (No Cloud Text Upload)',
+  trust2: '5-Step Guided Wizard & Trial Read',
+  trust3: 'Markdown / PDF / EPUB 3.0 Export',
+  pillarsTitle: 'Three Core Capabilities',
+  pillarsSub: 'Designed around automated capture, readable structured exports, and personal-use compliance support.',
+  demosTitle: 'Workflow Video Demos',
+  demosSub: 'Watch how PageAutoFlow handles 8K resolution checks, spread splitting, auto-capture, OCR, and tablet reading.',
+  constraintsTitle: 'System Requirements & Constraints',
+  constraintsSub: 'Transparent operating conditions and technical limitations to review before use.',
+  ctaSectionTitle: 'Start in 3 Steps: Try → Review → Adopt',
+  ctaSectionSub: 'Verify behavior with a short trial capture before moving to daily operation.',
+};
+
+const demos = isJa ? [
+  { file: '/docs/demo_01_map_resolution.mp4', title: '1. 8K事前調査と解像度設定', desc: '描画領域を調査し、読み取りに適した解像度へ調整します。' },
+  { file: '/docs/demo_02_spread_split.mp4', title: '2. 見開きページの左右分割', desc: '見開き表示のページを自動で左右に分割して保存します。' },
+  { file: '/docs/demo_03_auto_capture.mp4', title: '3. 自動ページめくりとライブ確認', desc: 'ブラウザ制御や画面撮影でページを送り、差分を確認しながら収集します。' },
+  { file: '/docs/demo_04_ocr_search_md.mp4', title: '4. ローカルOCRと検索可能PDF・Markdown', desc: '2段階構造解析でテキストを抽出し、検索・引用できる形式へ整えます。' },
+  { file: '/docs/demo_05_tablet_reading.mp4', title: '5. EPUB 3.0 出力とタブレット閲覧', desc: 'リフロー型／固定レイアウト型 EPUB で端末に合わせて再読できます。' },
+] : [
+  { file: '/docs/demo_01_map_resolution.mp4', title: '1. 8K Pre-Check & Resolution Setup', desc: 'Inspects the rendering viewport and selects an appropriate capture resolution.' },
+  { file: '/docs/demo_02_spread_split.mp4', title: '2. Automatic Spread Splitting', desc: 'Splits two-page spreads cleanly into individual left and right pages.' },
+  { file: '/docs/demo_03_auto_capture.mp4', title: '3. Auto Page Turning & Live Preview', desc: 'Advances pages via browser control or screen capture while verifying differences.' },
+  { file: '/docs/demo_04_ocr_search_md.mp4', title: '4. Local OCR, Searchable PDF & Markdown', desc: 'Applies 2-stage layout analysis to produce searchable PDFs and structured Markdown.' },
+  { file: '/docs/demo_05_tablet_reading.mp4', title: '5. EPUB 3.0 Export & Tablet Reading', desc: 'Exports reflowable or fixed-layout EPUB 3.0 for comfortable reading on any device.' },
+];
+---
+
+<Layout title={copy.pageTitle} lang={lang}>
+  <section class="hero-section">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <span class="pill-badge">{copy.badge}</span>
+        <h1 class="hero-title">{copy.heroTitle}</h1>
+        <p class="hero-sub">{copy.heroSub}</p>
+
+        <div class="hero-actions">
+          <a href="#adopt" class="btn btn-primary btn-lg">{copy.ctaTry}</a>
+          <a href={manualPath} class="btn btn-secondary btn-lg">{copy.ctaDocs}</a>
+          <a href={githubUrl} target="_blank" rel="noopener noreferrer" class="btn btn-tertiary btn-lg">{copy.ctaGitHub}</a>
+        </div>
+
+        <div class="trust-row">
+          <span>✓ {copy.trust1}</span>
+          <span>✓ {copy.trust2}</span>
+          <span>✓ {copy.trust3}</span>
+        </div>
+      </div>
+
+      <div class="hero-media card">
+        <div class="media-bar">
+          <span class="dot red"></span>
+          <span class="dot yellow"></span>
+          <span class="dot green"></span>
+          <span class="media-label">PageAutoFlow Promo Video</span>
+        </div>
+        <video controls preload="metadata" poster="/docs/images/01_easy_step1_source.png" class="promo-video">
+          <source src="/docs/promo_video.mp4" type="video/mp4" />
+        </video>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">{copy.pillarsTitle}</h2>
+        <p class="section-subtitle">{copy.pillarsSub}</p>
+      </div>
+
+      <div class="pillars-grid">
+        <article class="card pillar-card">
+          <h3>{isJa ? '1. 自動取り込み' : '1. Automated Capture'}</h3>
+          <p class="pillar-lead">
+            {isJa
+              ? '手作業でのページめくりと文字入力を省き、5ステップ画面で取り込みを自動化します。'
+              : 'Eliminates manual page turning and retyping with a guided 5-step workflow.'}
+          </p>
+          <ul>
+            <li>{isJa ? '裏起動ブラウザ（Chrome/Edge CDP・Firefox BiDi）と画面撮影の両対応' : 'Background browser control (CDP / WebDriver BiDi) and screen capture'}</li>
+            <li>{isJa ? '見開き左右分割、開始前2ページ確認、お試し読取機能' : 'Spread splitting, 2-page pre-check, and trial OCR preview'}</li>
+            <li>{isJa ? '既存スキャンPDFからの画像抽出・ローカルOCRに対応' : 'Supports existing image-based PDFs with local OCR processing'}</li>
+          </ul>
+          <img src="/docs/images/03c_browser_spread_split.png" alt="Spread split capture" class="pillar-img" loading="lazy" />
+        </article>
+
+        <article class="card pillar-card">
+          <h3>{isJa ? '2. 読みやすい形式への出力' : '2. Structured Document Export'}</h3>
+          <p class="pillar-lead">
+            {isJa
+              ? '画像だけの資料を検索可能なテキストや端末に合う電子書籍へ整えます。'
+              : 'Transforms static page images into searchable text and device-friendly e-books.'}
+          </p>
+          <ul>
+            <li>{isJa ? '2段階の構造解析で見出し・段落・話者名・横書き表・図表・QRを整理' : '2-stage layout analysis extracts headings, tables, figures, and QR links'}</li>
+            <li>{isJa ? 'Markdown（図表画像同梱）、サーチャブルPDF、軽量A4組版PDF' : 'Exports Markdown (with figures), Searchable PDF, and lightweight A4 PDF'}</li>
+            <li>{isJa ? 'EPUB 3.0（リフロー型／固定レイアウト型）を用途別に選択可能' : 'EPUB 3.0 in both reflowable and fixed-layout formats'}</li>
+          </ul>
+          <img src="/docs/images/08_easy_step5_result.png" alt="Export formats step" class="pillar-img" loading="lazy" />
+        </article>
+
+        <article class="card pillar-card">
+          <h3>{isJa ? '3. 利用ルールの順守支援' : '3. Personal-Use Compliance'}</h3>
+          <p class="pillar-lead">
+            {isJa
+              ? '無断配布を抑止し、自分用に作成したデータであることの照合を助けます。'
+              : 'Helps deter unauthorized redistribution and verify locally generated files.'}
+          </p>
+          <ul>
+            <li>{isJa ? '端末ID・PC名（平文）・生成日時・簡易電子署名・ゼロ幅文字透かしを記録' : 'Embeds device ID, plaintext PC name, timestamp, simple signature, and zero-width watermark'}</li>
+            <li>{isJa ? 'PDFの閲覧・印刷を許可しつつ編集のみ制限（対応ビューワでの抑止）' : 'Optional PDF edit restriction while keeping viewing and printing enabled'}</li>
+            <li>{isJa ? '詳細設定から作成元と簡易署名の照合ダイアログを実行可能' : 'Built-in verification dialog in Settings to check origin and simple signature'}</li>
+          </ul>
+          <img src="/docs/images/13_verify_result.png" alt="Verification dialog" class="pillar-img" loading="lazy" />
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="demos" class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">{copy.demosTitle}</h2>
+        <p class="section-subtitle">{copy.demosSub}</p>
+      </div>
+
+      <div class="demos-grid">
+        {demos.map((demo) => (
+          <article class="card demo-card">
+            <video controls preload="metadata" class="demo-video">
+              <source src={demo.file} type="video/mp4" />
+            </video>
+            <h4>{demo.title}</h4>
+            <p>{demo.desc}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section id="constraints" class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">{copy.constraintsTitle}</h2>
+        <p class="section-subtitle">{copy.constraintsSub}</p>
+      </div>
+
+      <div class="card constraints-card">
+        <ul class="constraints-list">
+          <li><strong>{isJa ? '対応環境' : 'OS / Runtime'}:</strong> {isJa ? 'Windows 10 / 11（64-bit）、Python 3.12 以上、Chromium系ブラウザ（Chrome / Edge）および Mozilla Firefox。' : 'Windows 10 / 11 (64-bit), Python 3.12+, Chromium browsers (Chrome / Edge), and Mozilla Firefox.'}</li>
+          <li><strong>{isJa ? '動作保証の範囲' : 'Compatibility Scope'}:</strong> {isJa ? 'すべての環境・Webサービス・電子書籍での動作を保証するものではありません。' : 'Operation is not guaranteed across all environments, web services, or e-book viewers.'}</li>
+          <li><strong>{isJa ? '撮影制限' : 'Protected Content'}:</strong> {isJa ? 'SetWindowDisplayAffinity 等の画面保護やハードウェアアクセラレーションの影響により、黒画面となり取得できない場合があります。' : 'Screen protection attributes (such as SetWindowDisplayAffinity) or hardware acceleration may result in black frames that cannot be captured.'}</li>
+          <li><strong>{isJa ? '認証とプロファイル' : 'Authentication & Profiles'}:</strong> {isJa ? '2段階認証やCAPTCHAは手動操作が必要です。認証情報を保存する browser_profile/ は第三者へ共有しないでください。' : 'Two-factor authentication and CAPTCHAs require manual interaction. Never share browser_profile/ directories containing session credentials.'}</li>
+          <li><strong>{isJa ? '記録項目と署名の限界' : 'Metadata & Signature Scope'}:</strong> {isJa ? '出力ファイルへ端末ID・PC名（平文）・生成日時・簡易署名・透かしを記録します。配布物共通ソルトによる署名は簡易な改変検知であり、悪意ある偽造を防ぐものではありません。' : 'Outputs embed device ID, plaintext PC name, timestamp, simple signature, and watermark. Signatures use a shared salt for basic tamper detection and do not prevent malicious forgery.'}</li>
+          <li><strong>{isJa ? '高解像度時の資源目安' : 'High-Resolution Resources'}:</strong> {isJa ? '8K撮影は非圧縮画像1枚で約100MBのメモリを消費し、100ページあたり数百MB〜2GBの一時領域が必要です（PDF出力時はJPEG品質92で圧縮）。' : '8K capture uses ~100 MB RAM per uncompressed page and several hundred MB to 2 GB temp disk per 100 pages (PDF images are JPEG-compressed at quality 92).'}</li>
+          <li><strong>{isJa ? '利用範囲' : 'Legal Scope'}:</strong> {isJa ? '著作権法第30条に基づく私的使用の範囲内に限り、対象サービスの利用規約を順守してご利用ください。' : 'Use strictly within personal-use scope under applicable copyright laws (e.g. Article 30 of the Japanese Copyright Act) and comply with target service terms.'}</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="adopt" class="section">
+    <div class="container">
+      <div class="card adopt-card">
+        <h2>{copy.ctaSectionTitle}</h2>
+        <p>{copy.ctaSectionSub}</p>
+        <div class="adopt-steps">
+          <div class="adopt-step">
+            <span class="step-num">1</span>
+            <h4>{isJa ? '体験（run.bat）' : 'Try (run.bat)'}</h4>
+            <p>{isJa ? 'run.bat で起動し、ステップ3の「お試し読取」で数ページだけ動作を確かめます。' : 'Launch via run.bat and test a few pages using Trial Read in Step 3.'}</p>
+          </div>
+          <div class="adopt-step">
+            <span class="step-num">2</span>
+            <h4>{isJa ? '詳細確認（ドキュメント）' : 'Review (Docs)'}</h4>
+            <p>{isJa ? '操作説明書・機能説明書・制約事項を確認し、出力形式や設定を把握します。' : 'Check the User Manual, Feature Spec, and constraints before full capture.'}</p>
+          </div>
+          <div class="adopt-step">
+            <span class="step-num">3</span>
+            <h4>{isJa ? '導入（日常運用・ビルド）' : 'Adopt (Daily / .exe)'}</h4>
+            <p>{isJa ? 'uv run python main.py での起動、または build_exe.bat（PageAutoFlow.spec）で単体実行形式を作成します。' : 'Run via uv run python main.py or build a standalone executable with build_exe.bat (PageAutoFlow.spec).'}</p>
+          </div>
+        </div>
+        <div class="adopt-actions">
+          <a href={docsPath} class="btn btn-primary btn-lg">{isJa ? '公式ドキュメントを見る' : 'Browse Documentation'}</a>
+          <a href={githubUrl} target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-lg">GitHub: vojodeespero-wq/PageAutoFlow</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .hero-section {
+    padding: 72px 0 56px;
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 40px;
+    align-items: center;
+  }
+  .pill-badge {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 9999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    background: rgba(6, 182, 212, 0.14);
+    border: 1px solid rgba(6, 182, 212, 0.35);
+    color: #67e8f9;
+    margin-bottom: 18px;
+  }
+  .hero-title {
+    font-family: var(--font-heading);
+    font-size: clamp(2rem, 3.6vw, 3rem);
+    font-weight: 800;
+    line-height: 1.18;
+    color: #fff;
+    white-space: pre-line;
+    margin-bottom: 18px;
+  }
+  .hero-sub {
+    color: var(--text-secondary);
+    font-size: 1.05rem;
+    margin-bottom: 28px;
+  }
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 22px;
+  }
+  .trust-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    font-size: 0.88rem;
+    color: #34d399;
+    font-weight: 500;
+  }
+  .hero-media {
+    padding: 14px;
+  }
+  .media-bar {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 10px;
+  }
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+  .dot.red { background: #ef4444; }
+  .dot.yellow { background: #f59e0b; }
+  .dot.green { background: #10b981; }
+  .media-label {
+    margin-left: 8px;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+  .promo-video {
+    width: 100%;
+    border-radius: 12px;
+    background: #000;
+    display: block;
+  }
+
+  .pillars-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+  .pillar-card h3 {
+    font-family: var(--font-heading);
+    font-size: 1.25rem;
+    color: #fff;
+    margin-bottom: 10px;
+  }
+  .pillar-lead {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    margin-bottom: 14px;
+  }
+  .pillar-card ul {
+    padding-left: 18px;
+    margin-bottom: 18px;
+    color: #cbd5e1;
+    font-size: 0.9rem;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .pillar-img {
+    width: 100%;
+    border-radius: 10px;
+    border: 1px solid var(--bg-card-border);
+  }
+
+  .demos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 24px;
+  }
+  .demo-card {
+    padding: 18px;
+  }
+  .demo-video {
+    width: 100%;
+    border-radius: 10px;
+    margin-bottom: 14px;
+    background: #000;
+  }
+  .demo-card h4 {
+    font-family: var(--font-heading);
+    color: #fff;
+    margin-bottom: 6px;
+  }
+  .demo-card p {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+  }
+
+  .constraints-card {
+    max-width: 960px;
+    margin: 0 auto;
+  }
+  .constraints-list {
+    padding-left: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    color: #cbd5e1;
+    font-size: 0.95rem;
+  }
+  .constraints-list strong {
+    color: #fff;
+  }
+
+  .adopt-card {
+    text-align: center;
+    padding: 48px 32px;
+  }
+  .adopt-card h2 {
+    font-family: var(--font-heading);
+    font-size: 2rem;
+    color: #fff;
+    margin-bottom: 10px;
+  }
+  .adopt-card > p {
+    color: var(--text-secondary);
+    margin-bottom: 32px;
+  }
+  .adopt-steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    text-align: left;
+    margin-bottom: 32px;
+  }
+  .adopt-step {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--bg-card-border);
+    border-radius: 14px;
+    padding: 20px;
+  }
+  .step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--color-primary);
+    color: #03050d;
+    font-weight: 800;
+    margin-bottom: 10px;
+  }
+  .adopt-step h4 {
+    color: #fff;
+    margin-bottom: 6px;
+  }
+  .adopt-step p {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+  }
+  .adopt-actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+
+  @media (max-width: 960px) {
+    .hero-grid,
+    .pillars-grid,
+    .adopt-steps {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
